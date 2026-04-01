@@ -1,0 +1,164 @@
+@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+@model SocialGasy.Models.Citizen
+
+@{
+    ViewData["Title"] = Localizer["AddCitizen"];
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10">
+            
+            <nav aria-label="breadcrumb" class="mb-4 animate__animated animate__fadeIn">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">@Localizer["CitizenListTitle"]</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Localizer["AddCitizen"]</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__fadeInUp">
+                <div class="card-header bg-success p-4 border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-25 p-3 rounded-3 me-3 text-white">
+                            <i class="bi bi-person-plus-fill fs-3"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-white">@Localizer["AddCitizen"]</h4>
+                            <p class="text-white text-opacity-75 small mb-0">Fenoy ny mombamomba ny mponina mba hamoronana ny QR Code.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-light-soft">
+                    <form asp-action="Create" method="post" id="citizenForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm small mb-4"></div>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                    <i class="bi bi-card-text me-1 text-success"></i> @Localizer["CIN"]
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="CIN" class="form-control form-control-lg border-2 shadow-none focus-ring-success" placeholder="Laharana karapanondro" maxlength="12" />
+                                </div>
+                                @if (ViewData.ModelState["CIN"] != null && ViewData.ModelState["CIN"].Errors.Any())
+                                {
+                                    <span class="text-danger x-small mt-1 d-block fw-bold"><i class="bi bi-exclamation-circle me-1"></i> @Localizer["CINRequired"]</span>
+                                }
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                    <i class="bi bi-telephone me-1 text-success"></i> @Localizer["Phone"]
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-2 border-end-0 text-muted">+261</span>
+                                    <input asp-for="PhoneNumber" class="form-control form-control-lg border-2 border-start-0 shadow-none focus-ring-success" placeholder="3x xx xxx xx" />
+                                </div>
+                                @if (ViewData.ModelState["PhoneNumber"] != null && ViewData.ModelState["PhoneNumber"].Errors.Any())
+                                {
+                                    <span class="text-danger x-small mt-1 d-block fw-bold"><i class="bi bi-exclamation-circle me-1"></i> @Localizer["PhoneRequired"]</span>
+                                }
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-50">
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">@Localizer["LastName"]</label>
+                                <input asp-for="LastName" class="form-control form-control-lg border-2 shadow-none focus-ring-success text-uppercase" placeholder="ANARANA" />
+                                @if (ViewData.ModelState["LastName"] != null && ViewData.ModelState["LastName"].Errors.Any())
+                                {
+                                    <span class="text-danger x-small mt-1 d-block fw-bold">@Localizer["LastNameRequired"]</span>
+                                }
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">@Localizer["FirstName"]</label>
+                                <input asp-for="FirstName" class="form-control form-control-lg border-2 shadow-none focus-ring-success text-capitalize" placeholder="Fanampiny" />
+                                @if (ViewData.ModelState["FirstName"] != null && ViewData.ModelState["FirstName"].Errors.Any())
+                                {
+                                    <span class="text-danger x-small mt-1 d-block fw-bold">@Localizer["FirstNameRequired"]</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                    <i class="bi bi-geo-alt me-1 text-success"></i> @Localizer["Fokontany"]
+                                </label>
+                                <input asp-for="Neighborhood" class="form-control form-control-lg border-2 shadow-none focus-ring-success" placeholder="Ohatra: Ambanidia" />
+                                @if (ViewData.ModelState["Neighborhood"] != null && ViewData.ModelState["Neighborhood"].Errors.Any())
+                                {
+                                    <span class="text-danger x-small mt-1 d-block fw-bold">@Localizer["NeighborhoodRequired"]</span>
+                                }
+                            </div>
+
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">@Localizer["Address"]</label>
+                                <input asp-for="Address" class="form-control form-control-lg border-2 shadow-none focus-ring-success" placeholder="Lot..." />
+                                @if (ViewData.ModelState["Address"] != null && ViewData.ModelState["Address"].Errors.Any())
+                                {
+                                    <span class="text-danger x-small mt-1 d-block fw-bold">@Localizer["AddressRequired"]</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pt-4 border-top">
+                            <a asp-action="Index" class="btn btn-link text-decoration-none text-muted fw-bold order-2 order-md-1">
+                                <i class="bi bi-arrow-left me-1"></i> @Localizer["BackToList"]
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-5 py-3 fw-bold shadow-lg rounded-pill order-1 order-md-2 btn-submit">
+                                <i class="bi bi-qr-code me-2"></i> @Localizer["SaveAndGenerateQR"]
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-white rounded-3 shadow-sm border-start border-success border-4 animate__animated animate__fadeIn animate__delay-1s">
+                <p class="mb-0 x-small text-muted">
+                    <i class="bi bi-shield-check text-success me-1"></i> 
+                    Ny fanindriana ny bokotra "Tehirizina" dia hamorona ho azy ny <strong>QR Code</strong> manokana ho an'ity mponina ity izay hampiasaina amin'ny fizarana fanampiana rehetra.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .focus-ring-success:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+    .bg-light-soft { background-color: #fcfdfd; }
+    .x-small { font-size: 0.75rem; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .btn-submit { min-width: 280px; transition: transform 0.2s ease; }
+    .btn-submit:hover { transform: translateY(-3px); }
+
+    .field-validation-error {
+        animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @@keyframes shake {
+        10%, 90% { transform: translate3d(-1px, 0, 0); }
+        20%, 80% { transform: translate3d(2px, 0, 0); }
+        30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+        40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.querySelector('input[name="LastName"]').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toUpperCase();
+        });
+    </script>
+}

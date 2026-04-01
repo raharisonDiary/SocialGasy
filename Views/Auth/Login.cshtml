@@ -1,0 +1,191 @@
+@{
+    ViewData["Title"] = "Connexion - SocialGasy";
+}
+
+<div class="login-page d-flex align-items-center justify-content-center min-vh-100 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-4 col-lg-5 col-md-7 col-sm-10">
+                <div class="text-center mb-4 animate__animated animate__fadeInDown">
+                    <div class="logo-icon bg-primary text-white shadow-sm mb-2 mx-auto">
+                        <i class="bi bi-shield-check fs-2"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark tracking-tight">SOCIAL<span class="text-primary text-opacity-75">GASY</span></h2>
+                    <p class="text-muted small">Système de gestion de distribution d'aides</p>
+                </div>
+
+                <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__fadeInUp">
+                    <div class="card-body p-0">
+                        <ul class="nav nav-tabs nav-justified border-0 bg-light p-2" id="loginTab" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active border-0 rounded-3 fw-bold small py-2" id="agent-tab" data-bs-toggle="pill" data-bs-target="#agent-login" type="button">
+                                    <i class="bi bi-qr-code-scan me-2"></i>AGENT
+                                </button>
+                            </li>
+                            <li class="nav-item ms-1">
+                                <button class="nav-link border-0 rounded-3 fw-bold small py-2" id="admin-tab" data-bs-toggle="pill" data-bs-target="#admin-login" type="button">
+                                    <i class="bi bi-shield-lock me-2"></i>ADMIN
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content p-4 p-lg-5" id="loginTabContent">
+                            <div class="tab-pane fade show active" id="agent-login" role="tabpanel">
+                                <div class="text-center mb-4">
+                                    <p class="small text-muted fw-bold">Présentez votre QR Code à la caméra</p>
+                                    
+                                    <div class="scanner-wrapper position-relative mx-auto border rounded-4 bg-dark overflow-hidden mb-3">
+                                        <div id="reader"></div>
+                                        <div class="scanner-laser"></div> </div>
+
+                                    <div class="upload-zone rounded-3 p-2 bg-light border border-dashed text-center mt-3">
+                                        <label for="qr-input-file" class="cursor-pointer mb-0">
+                                            <i class="bi bi-upload text-primary me-2 small"></i>
+                                            <span class="small fw-bold text-muted">Importer une image QR Code</span>
+                                        </label>
+                                        <input type="file" id="qr-input-file" accept="image/*" class="d-none">
+                                    </div>
+                                </div>
+
+                                <div id="statusMessage" class="alert alert-primary bg-primary-soft border-0 text-primary mt-3 d-none animate__animated animate__pulse animate__infinite">
+                                    <span class="spinner-border spinner-border-sm me-2"></span> Lecture du code en cours...
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="admin-login" role="tabpanel">
+                                <form asp-controller="Auth" asp-action="Login" method="post" autocomplete="off">
+                                    @Html.AntiForgeryToken()
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-muted">Nom d'utilisateur</label>
+                                        <div class="input-group input-group-merge border rounded-3 bg-light px-2 py-1">
+                                            <span class="input-group-text border-0 bg-transparent text-muted"><i class="bi bi-at"></i></span>
+                                            <input type="text" name="username" class="form-control border-0 bg-transparent ps-0" placeholder="Votre identifiant" required />
+                                        </div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-muted">Mot de passe</label>
+                                        <div class="input-group input-group-merge border rounded-3 bg-light px-2 py-1">
+                                            <span class="input-group-text border-0 bg-transparent text-muted"><i class="bi bi-lock"></i></span>
+                                            <input type="password" name="password" class="form-control border-0 bg-transparent ps-0" placeholder="••••••••" required />
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow-sm rounded-3">
+                                        SE CONNECTER <i class="bi bi-arrow-right ms-2"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger mt-4 py-3 rounded-3 border-0 shadow-sm animate__animated animate__shakeX">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> @ViewBag.Error
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Global Styles */
+    .bg-primary-soft { background-color: #eef2ff; }
+    .tracking-tight { letter-spacing: -1px; }
+    .cursor-pointer { cursor: pointer; }
+
+    /* Logo Icon */
+    .logo-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Tabs Styling */
+    .nav-pills .nav-link, .nav-tabs .nav-link { color: #64748b; }
+    .nav-tabs .nav-link.active { background: #fff !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); color: #4e73df; }
+
+    /* Scanner Wrapper */
+    .scanner-wrapper { width: 280px; height: 280px; }
+    #reader { width: 100% !important; height: 100% !important; border: none !important; }
+    #reader video { object-fit: cover !important; }
+
+    /* Scanner Animation (Laser) */
+    .scanner-laser {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: rgba(78, 115, 223, 0.7);
+        box-shadow: 0 0 15px 2px rgba(78, 115, 223, 0.8);
+        animation: laser-anim 2s infinite linear;
+        z-index: 10;
+    }
+
+    @@keyframes laser-anim {
+        0% { top: 0%; }
+        50% { top: 100%; }
+        100% { top: 0%; }
+    }
+
+    .border-dashed { border-style: dashed !important; border-width: 2px !important; }
+</style>
+
+@section Scripts {
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const html5QrCode = new Html5Qrcode("reader");
+        const fileInput = document.getElementById('qr-input-file');
+        const config = { fps: 15, qrbox: { width: 200, height: 200 } };
+
+        // 1. Démarrage automatique de la caméra
+        function startCamera() {
+            html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess)
+                .catch(err => {
+                    console.log("Accès caméra refusé.");
+                    document.querySelector('.scanner-laser').style.display = 'none';
+                });
+        }
+
+        startCamera();
+
+        // 2. Contrôle de la caméra selon l'onglet actif
+        document.getElementById('agent-tab').addEventListener('shown.bs.tab', startCamera);
+        document.getElementById('admin-tab').addEventListener('shown.bs.tab', () => {
+            if(html5QrCode.isScanning) html5QrCode.stop();
+        });
+
+        // 3. Gestion de l'importation de fichier
+        fileInput.addEventListener('change', e => {
+            if (e.target.files.length == 0) return;
+            const imageFile = e.target.files[0];
+            document.getElementById('statusMessage').classList.remove('d-none');
+            
+            html5QrCode.scanFile(imageFile, true)
+                .then(onScanSuccess)
+                .catch(err => {
+                    document.getElementById('statusMessage').classList.add('d-none');
+                    Swal.fire('Erreur', 'Aucun QR Code trouvé sur cette image.', 'error');
+                });
+        });
+
+        function onScanSuccess(decodedText) {
+            if(html5QrCode.isScanning) html5QrCode.stop();
+            document.getElementById('statusMessage').classList.remove('d-none');
+            
+            $.post('/Auth/LoginByScan', { token: decodedText }, function(response) {
+                if (response.success) {
+                    Swal.fire({ icon: 'success', title: 'Connexion réussie !', timer: 1000, showConfirmButton: false })
+                        .then(() => window.location.href = response.redirectUrl);
+                } else {
+                    Swal.fire('Échec', response.message, 'error').then(startCamera);
+                    document.getElementById('statusMessage').classList.add('d-none');
+                }
+            });
+        }
+    </script>
+}

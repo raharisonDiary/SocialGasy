@@ -1,0 +1,204 @@
+@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+@model IEnumerable<SocialGasy.Models.Citizen>
+
+@{
+    ViewData["Title"] = Localizer["CitizenListTitle"];
+}
+
+<div class="container-fluid py-5 px-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 animate__animated animate__fadeIn">
+        <div class="mb-3 mb-md-0">
+            <h2 class="display-6 fw-bold text-dark mb-1">
+                <span class="text-primary"><i class="bi bi-people-fill me-2"></i></span>@Localizer["CitizenListTitle"]
+            </h2>
+            <p class="text-muted mb-0">
+                <i class="bi bi-info-circle me-1"></i> @Localizer["CitizenListSubtitle"] 
+                <span class="badge bg-light text-primary border ms-2">Total: @(Model?.Count() ?? 0)</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary shadow-sm px-4 rounded-pill" onclick="window.print()">
+                <i class="bi bi-printer me-2"></i> Print
+            </button>
+            <a asp-action="Create" class="btn btn-primary shadow px-4 rounded-pill fw-bold">
+                <i class="bi bi-person-plus-fill me-2"></i> @Localizer["AddNew"]
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 animate__animated animate__fadeInUp">
+        <div class="card-body p-3">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="citizenSearch" class="form-control border-start-0 ps-0" placeholder="Tadiavo amin'ny anarana na CIN..." onkeyup="filterTable()">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select border-light-subtle" id="fokontanyFilter" onchange="filterTable()">
+                        <option value="">Fokontany rehetra</option>
+                        @foreach(var fok in Model?.Select(m => m.Neighborhood).Distinct().Where(f => !string.IsNullOrEmpty(f)).OrderBy(f => f))
+                        {
+                            <option value="@fok">@fok</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__fadeInUp animate__delay-1s">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="citizenTable">
+                <thead class="bg-dark text-white">
+                    <tr>
+                        <th class="ps-4 py-3 border-0 small tracking-wider">@Localizer["ColCIN"]</th>
+                        <th class="py-3 border-0 small tracking-wider">@Localizer["ColFullName"]</th>
+                        <th class="py-3 border-0 small tracking-wider">@Localizer["ColFokontany"]</th>
+                        <th class="py-3 border-0 small tracking-wider">@Localizer["ColPhone"]</th>
+                        <th class="text-center py-3 border-0 small tracking-wider">@Localizer["ColQRCode"]</th>
+                        <th class="text-center pe-4 py-3 border-0 small tracking-wider">@Localizer["ColAction"]</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr class="citizen-row transition">
+                                <td class="ps-4">
+                                    <span class="font-monospace text-primary fw-bold">@item.CIN</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm me-3 bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold">
+                                            @item.LastName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark text-uppercase small">@item.LastName</div>
+                                            <div class="text-capitalize text-muted x-small">@item.FirstName</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border-0 py-2 px-3 rounded-3 fokontany-text">
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                                        @(string.IsNullOrEmpty(item.Neighborhood) ? "---" : item.Neighborhood)
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="tel:@item.PhoneNumber" class="text-decoration-none text-muted small">
+                                        <i class="bi bi-phone me-1"></i> @(string.IsNullOrEmpty(item.PhoneNumber) ? Localizer["None"] : item.PhoneNumber)
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <div class="qr-wrapper d-inline-block p-1 bg-white border rounded-3 shadow-xs">
+                                        <img src="@Url.Action("ShowQRCode", "Citizen", new { id = item.Id })" 
+                                             alt="QR" 
+                                             class="qr-img" 
+                                             onclick="showLargeQR('@Url.Action("ShowQRCode", "Citizen", new { id = item.Id })', '@item.LastName')" />
+                                    </div>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="dropdown">
+                                        <button class="btn btn-light btn-sm rounded-circle shadow-xs" type="button" data-bs-toggle="dropdown">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                                            <li><a class="dropdown-item py-2" asp-action="Details" asp-route-id="@item.Id"><i class="bi bi-eye text-info me-2"></i> @Localizer["View"]</a></li>
+                                            <li><a class="dropdown-item py-2" asp-action="Edit" asp-route-id="@item.Id"><i class="bi bi-pencil text-warning me-2"></i> @Localizer["Edit"]</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item py-2 text-danger" asp-action="Delete" asp-route-id="@item.Id"><i class="bi bi-trash me-2"></i> @Localizer["Delete"]</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="py-4">
+                                    <i class="bi bi-person-x display-1 text-light mb-3 d-block"></i>
+                                    <h5 class="text-muted">@Localizer["NoCitizensFound"]</h5>
+                                    <p class="small text-muted-50">Kitiho ny bokotra "Manampy" vao hanombohana.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="qrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-body text-center p-5">
+                <h5 class="fw-bold mb-4" id="qrModalTitle"></h5>
+                <img id="largeQRImage" src="" class="img-fluid rounded-3 mb-4 shadow" style="max-width: 250px;">
+                <div class="d-grid">
+                    <button type="button" class="btn btn-dark rounded-pill" data-bs-dismiss="modal">Hakatona</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .avatar-sm { width: 35px; height: 35px; font-size: 0.85rem; }
+        .x-small { font-size: 0.75rem; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .shadow-xs { box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .transition { transition: all 0.2s ease; }
+        
+        /* Table enhancements */
+        .citizen-row:hover { background-color: #f8faff !important; }
+        .qr-img { width: 38px; height: 38px; cursor: pointer; transition: 0.2s; }
+        .qr-img:hover { transform: scale(1.2); }
+        
+        .dropdown-item { font-size: 0.85rem; font-weight: 500; }
+        .dropdown-item:active { background-color: var(--bs-primary); }
+
+        @@media print {
+            .btn, .breadcrumb, #citizenSearch, #fokontanyFilter, .dropdown, .mb-4 { display: none !important; }
+            .container-fluid { padding: 0 !important; }
+            .card { box-shadow: none !important; border: 1px solid #eee !important; }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function filterTable() {
+            const input = document.getElementById("citizenSearch").value.toUpperCase();
+            const filter = document.getElementById("fokontanyFilter").value.toUpperCase();
+            const rows = document.querySelectorAll(".citizen-row");
+
+            rows.forEach(row => {
+                const text = row.innerText.toUpperCase();
+                const fokontany = row.querySelector(".fokontany-text").innerText.toUpperCase();
+                
+                const matchesSearch = text.includes(input);
+                const matchesFilter = filter === "" || fokontany.includes(filter);
+                
+                row.style.display = (matchesSearch && matchesFilter) ? "" : "none";
+            });
+        }
+
+        function showLargeQR(src, name) {
+            document.getElementById("largeQRImage").src = src;
+            document.getElementById("qrModalTitle").innerText = "QR Code: " + name;
+            var myModal = new bootstrap.Modal(document.getElementById('qrModal'));
+            myModal.show();
+        }
+    </script>
+}

@@ -1,0 +1,168 @@
+@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+@model SocialGasy.Models.Campaign
+
+@{
+    ViewData["Title"] = Localizer["NewCampaign"];
+}
+
+<div class="container-fluid py-5 bg-light min-vh-100">
+    <div class="row justify-content-center">
+        <div class="col-xl-7 col-lg-9">
+            
+            <div class="mb-4 animate__animated animate__fadeIn">
+                <a asp-action="Index" class="text-decoration-none text-muted small fw-bold">
+                    <i class="bi bi-arrow-left me-1"></i> @Localizer["BackToList"]
+                </a>
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__fadeInUp">
+                <div class="card-header bg-dark p-4 border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3">
+                            <i class="bi bi-megaphone-fill text-primary fs-3"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-white">@Localizer["NewCampaign"]</h4>
+                            <small class="text-white-50">Fenoy ireo torohay ilaina hamoronana hetsika fizarana vaovao</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <form asp-action="Create" id="campaignForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 small shadow-sm mb-4"></div>
+                        
+                        @* 1. Anaran'ny Hetsika *@
+                        <div class="mb-5">
+                            <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                <i class="bi bi-pencil-square me-1"></i> @Localizer["CampaignName"]
+                            </label>
+                            <input asp-for="Name" class="form-control form-control-lg border-0 bg-light rounded-3 px-3 shadow-none focus-ring" 
+                                   placeholder="Ohatra: Fanampiana voina 2026..." />
+                            <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        @* 2. LISITRY NY ENTANA (Dynamic List) *@
+                        <div class="mb-5 p-4 rounded-4 bg-light-soft border-dashed">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <label class="form-label fw-bold mb-0 text-primary small text-uppercase">
+                                    <i class="bi bi-box-seam-fill me-1"></i> @Localizer["ItemList"]
+                                </label>
+                                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm" onclick="addItem()">
+                                    <i class="bi bi-plus-lg me-1"></i> @Localizer["Add"]
+                                </button>
+                            </div>
+
+                            <div id="items-container">
+                                @* Andalana voalohany (Default) *@
+                                <div class="row g-3 mb-3 item-row animate__animated animate__fadeIn">
+                                    <div class="col-md-7">
+                                        <div class="input-group input-group-merge">
+                                            <span class="input-group-text bg-white border-0 ps-3"><i class="bi bi-tag text-muted"></i></span>
+                                            <input name="Items[0].Name" class="form-control border-0 px-2" placeholder="Vary, Menaka, Savony..." required />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="input-group input-group-merge">
+                                            <span class="input-group-text bg-white border-0 ps-3"><i class="bi bi-hash text-muted"></i></span>
+                                            <input name="Items[0].InitialStock" type="number" class="form-control border-0 px-2" placeholder="Isany" required />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1 d-flex align-items-center justify-content-center">
+                                        <span class="text-muted opacity-25"><i class="bi bi-lock-fill"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* 3. Daty *@
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">@Localizer["StartDate"]</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-calendar-event text-primary"></i></span>
+                                    <input asp-for="StartDate" type="date" class="form-control border-0 bg-light px-3" />
+                                </div>
+                                <span asp-validation-for="StartDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">@Localizer["EndDate"]</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-calendar-check text-primary"></i></span>
+                                    <input asp-for="EndDate" type="date" class="form-control border-0 bg-light px-3" />
+                                </div>
+                                <span asp-validation-for="EndDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pt-4 border-top">
+                            <a asp-action="Index" class="btn btn-link text-decoration-none text-muted fw-bold order-2 order-md-1">
+                                <i class="bi bi-x-lg me-1"></i> @Localizer["Cancel"]
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-5 py-3 fw-bold shadow-lg rounded-pill order-1 order-md-2">
+                                @Localizer["Save"] <i class="bi bi-check-lg ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-light-soft { background-color: #f8fafc; }
+    .border-dashed { border: 2px dashed #e2e8f0; }
+    .input-group-merge { 
+        background-color: white; 
+        border-radius: 12px; 
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        border: 1px solid #edf2f7;
+        overflow: hidden;
+    }
+    .form-control:focus { box-shadow: none; }
+    .tracking-wider { letter-spacing: 0.05em; }
+
+    .item-row { transition: all 0.3s ease; }
+</style>
+
+@section Scripts {
+    <script>
+        let itemCount = 1;
+
+        function addItem() {
+            const container = document.getElementById('items-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'row g-3 mb-3 item-row animate__animated animate__fadeInDown';
+            newRow.innerHTML = `
+                <div class="col-md-7">
+                    <div class="input-group input-group-merge">
+                        <span class="input-group-text bg-white border-0 ps-3"><i class="bi bi-tag text-muted"></i></span>
+                        <input name="Items[${itemCount}].Name" class="form-control border-0 px-2" placeholder="Entana hafa..." required />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="input-group input-group-merge">
+                        <span class="input-group-text bg-white border-0 ps-3"><i class="bi bi-hash text-muted"></i></span>
+                        <input name="Items[${itemCount}].InitialStock" type="number" class="form-control border-0 px-2" placeholder="Isany" required />
+                    </div>
+                </div>
+                <div class="col-md-1 d-flex align-items-center justify-content-center">
+                    <button type="button" class="btn btn-outline-danger border-0 rounded-circle p-2" onclick="removeItem(this)">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(newRow);
+            itemCount++;
+        }
+
+        function removeItem(btn) {
+            const row = btn.closest('.item-row');
+            row.classList.add('animate__fadeOutLeft');
+            setTimeout(() => row.remove(), 400);
+        }
+    </script>
+}

@@ -1,0 +1,173 @@
+@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+@model IEnumerable<SocialGasy.Models.Distribution>
+
+@{
+    ViewData["Title"] = Localizer["DashboardTitle"];
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-5 animate__animated animate__fadeIn">
+        <div>
+            <h2 class="fw-bold text-dark text-uppercase mb-1">
+                <i class="bi bi-graph-up-arrow text-primary me-2"></i>@Localizer["DashboardTitle"]
+            </h2>
+            <p class="text-muted small mb-0">Fanaraha-maso ny fivoaran'ny fizarana vatsy rehetra.</p>
+        </div>
+        <button onclick="window.print()" class="btn btn-outline-secondary btn-sm no-print rounded-pill px-3">
+            <i class="bi bi-printer me-1"></i> @Localizer["PrintReport"]
+        </button>
+    </div>
+
+    <div class="row g-4 mb-5 animate__animated animate__fadeInUp">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-primary text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <i class="bi bi-people fs-1 opacity-50"></i>
+                        <span class="badge bg-white bg-opacity-25 rounded-pill">Total</span>
+                    </div>
+                    <h6 class="text-uppercase small fw-bold opacity-75">@Localizer["TotalCitizensLabel"]</h6>
+                    <h2 class="display-6 fw-bold">@ViewBag.TotalCitizens</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-success text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <i class="bi bi-hand-thumbs-up fs-1 opacity-50"></i>
+                        <span class="badge bg-white bg-opacity-25 rounded-pill">@Localizer["Reached"]</span>
+                    </div>
+                    <h6 class="text-uppercase small fw-bold opacity-75">@Localizer["BeneficiariesLabel"]</h6>
+                    <h2 class="display-6 fw-bold">@ViewBag.TotalDistributed</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-info text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <i class="bi bi-box-seam fs-1 opacity-50"></i>
+                        <span class="badge bg-white bg-opacity-25 rounded-pill">Stock</span>
+                    </div>
+                    <h6 class="text-uppercase small fw-bold opacity-75">@Localizer["RemainingStockLabel"]</h6>
+                    <h2 class="display-6 fw-bold">@ViewBag.RemainingStock</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">@Localizer["DistributionProgress"]</h5>
+                    <i class="bi bi-pie-chart text-muted"></i>
+                </div>
+                <div class="chart-container" style="position: relative; height:300px;">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+                <div class="mt-4 p-3 bg-light rounded-3">
+                    <div class="d-flex justify-content-between small">
+                        <span>Fandraofana (Coverage):</span>
+                        <span class="fw-bold text-success">@ViewBag.CoverageRate%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-4 px-4 border-0">
+                    <h5 class="fw-bold mb-0">@Localizer["LatestDistributions"]</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush overflow-auto" style="max-height: 400px;">
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var dist in Model)
+                            {
+                                <div class="list-group-item p-4 border-0 border-bottom">
+                                    <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-success bg-opacity-10 p-2 rounded-circle me-3">
+                                                <i class="bi bi-person-check text-success"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0 fw-bold">Agent: @dist.AgentId</h6>
+                                                <small class="text-muted">Mponina ID: @dist.CitizenId</small>
+                                            </div>
+                                        </div>
+                                        <span class="badge bg-light text-dark border rounded-pill fw-normal">
+                                            @dist.DistributedAt.ToString("dd/MM HH:mm")
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="bi bi-clipboard-x display-4 text-muted opacity-25"></i>
+                                <p class="text-muted mt-2">@Localizer["NoDataFound"]</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 py-3 text-center">
+                    <a asp-controller="Distribution" asp-action="Index" class="btn btn-link text-decoration-none small fw-bold">Hijery ny rehetra</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary { background: linear-gradient(45deg, #0d6efd, #0dcaf0); }
+    .bg-gradient-success { background: linear-gradient(45deg, #198754, #20c997); }
+    .bg-gradient-info { background: linear-gradient(45deg, #0dcaf0, #6610f2); }
+    .no-print { display: block; }
+    @@media print { .no-print { display: none; } .card { box-shadow: none !important; border: 1px solid #ddd !important; } }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('distributionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut', 
+            data: {
+                labels: ['@Localizer["Reached"]', '@Localizer["NotReached"]'],
+                datasets: [{
+                    data: [@ViewBag.TotalDistributed, @(ViewBag.TotalCitizens - ViewBag.TotalDistributed)],
+                    backgroundColor: ['#198754', '#e9ecef'],
+                    hoverBackgroundColor: ['#157347', '#dee2e6'],
+                    borderWidth: 0,
+                    cutout: '75%' 
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: { usePointStyle: true, padding: 20 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) label += ': ';
+                                label += context.raw;
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>

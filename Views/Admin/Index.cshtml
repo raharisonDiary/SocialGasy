@@ -1,0 +1,136 @@
+@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+@model IEnumerable<SocialGasy.Models.User>
+
+@{
+    ViewData["Title"] = Localizer["DashboardTitle"];
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pt-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-people-fill text-primary me-2"></i> @Localizer["Mpikambana"]
+            </h2>
+            <p class="text-muted small mb-0">Fitantanana ireo Admin sy Agent afaka mampiasa ny rafitra.</p>
+        </div>
+        <a asp-action="CreateAgent" class="btn btn-primary btn-lg shadow-sm px-4">
+            <i class="bi bi-person-plus-fill me-2"></i> @Localizer["AddNew"]
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show mb-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                <div>@TempData["Success"]</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3 text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">@Localizer["Username"]</th>
+                            <th class="py-3 text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">@Localizer["ColFullName"]</th>
+                            <th class="py-3 text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">@Localizer["Role"]</th>
+                            <th class="text-center py-3 text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">@Localizer["ColAction"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-3 shadow-sm border border-2 border-white">
+                                                @user.Username[0].ToString().ToUpper()
+                                            </div>
+                                            <span class="fw-bold text-dark">@user.Username</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-secondary">@user.FullName</span>
+                                    </td>
+                                    <td>
+                                        @if (user.Role == "Admin")
+                                        {
+                                            <span class="badge rounded-pill bg-danger-soft text-danger px-3">
+                                                <i class="bi bi-shield-lock me-1"></i> Admin
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill bg-info-soft text-info px-3">
+                                                <i class="bi bi-person me-1"></i> Agent
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center px-4">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a asp-action="ShowAgentQR" asp-route-id="@user.Id" 
+                                               class="btn btn-sm btn-white border shadow-sm text-info hover-scale" 
+                                               title="QR Code">
+                                                <i class="bi bi-qr-code fs-6"></i>
+                                            </a>
+                                            
+                                            <form asp-action="DeleteAgent" asp-route-id="@user.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-white border shadow-sm text-danger hover-scale" 
+                                                        onclick="return confirm('@Localizer["DeleteConfirm"]')" 
+                                                        title="@Localizer["Delete"]">
+                                                    <i class="bi bi-trash fs-6"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="py-4">
+                                        <i class="bi bi-person-exclamation display-4 text-muted"></i>
+                                        <p class="mt-3 text-muted">@Localizer["NoDataFound"]</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+
+    .bg-danger-soft { background-color: #fff5f5; }
+    .bg-info-soft { background-color: #f0faff; }
+    
+    .btn-white { background: white; transition: all 0.2s; }
+    .btn-white:hover { background: #f8f9fa; transform: translateY(-2px); }
+    .hover-scale:active { transform: scale(0.95); }
+
+    .avatar-circle {
+        width: 38px;
+        height: 38px;
+        background: linear-gradient(45deg, #4e73df, #224abe);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+    }
+</style>

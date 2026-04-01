@@ -1,0 +1,205 @@
+﻿@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+@model IEnumerable<SocialGasy.Models.Campaign>
+
+@{
+    ViewData["Title"] = Localizer["DashboardTitle"];
+}
+
+<div class="container py-5">
+    <div class="row mb-5 animate__animated animate__fadeIn">
+        <div class="col-md-12 text-center">
+            <h1 class="display-4 fw-extrabold text-dark mb-2">@Localizer["WelcomeTitle"]</h1>
+            <p class="lead text-muted mx-auto" style="max-width: 700px;">@Localizer["WelcomeSubtitle"]</p>
+            <div class="mt-4">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                    <i class="bi bi-calendar3 me-2"></i> @DateTime.Now.ToString("dd MMMM yyyy")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5 animate__animated animate__fadeInUp">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 stat-card shadow-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="stat-icon bg-primary text-white rounded-3 p-3">
+                            <i class="bi bi-people-fill fs-3"></i>
+                        </div>
+                        <a asp-controller="Citizen" asp-action="Index" class="btn btn-light btn-sm rounded-circle shadow-sm">
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </div>
+                    <h6 class="text-muted small text-uppercase fw-bold tracking-wider">@Localizer["CitizensLabel"]</h6>
+                    <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalCitizens</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 stat-card shadow-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="stat-icon bg-success text-white rounded-3 p-3">
+                            <i class="bi bi-megaphone-fill fs-3"></i>
+                        </div>
+                        <a asp-controller="Campaign" asp-action="Index" class="btn btn-light btn-sm rounded-circle shadow-sm">
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </div>
+                    <h6 class="text-muted small text-uppercase fw-bold tracking-wider">@Localizer["CampaignsLabel"]</h6>
+                    <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalCampaigns</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 stat-card shadow-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="stat-icon bg-warning text-dark rounded-3 p-3">
+                            <i class="bi bi-pie-chart-fill fs-3"></i>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-light btn-sm rounded-circle shadow-sm" data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <ul class="dropdown-menu border-0 shadow">
+                                <li><a class="dropdown-item small" asp-controller="Stats" asp-action="Index">@Localizer["ViewStats"]</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <h6 class="text-muted small text-uppercase fw-bold tracking-wider">@Localizer["CoverageRateLabel"]</h6>
+                    <div class="d-flex align-items-baseline">
+                        <h2 class="display-5 fw-bold mb-0">@ViewBag.CoverageRate%</h2>
+                        <span class="ms-2 text-success small"><i class="bi bi-graph-up"></i></span>
+                    </div>
+                    <div class="progress mt-3" style="height: 6px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: @ViewBag.CoverageRate%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-4 col-lg-5 animate__animated animate__fadeInLeft animate__delay-1s">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-4 px-4 border-0">
+                    <h5 class="mb-0 text-dark fw-bold">@Localizer["QuickActions"]</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a asp-controller="Citizen" asp-action="Create" class="list-group-item list-group-item-action p-4 border-0 d-flex align-items-center transition-all">
+                            <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3 text-primary">
+                                <i class="bi bi-person-plus"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">@Localizer["AddCitizen"]</h6>
+                                <small class="text-muted">Hampiditra mponina vaovao</small>
+                            </div>
+                        </a>
+                        <a asp-controller="Distribution" asp-action="Scan" class="list-group-item list-group-item-action p-4 border-0 d-flex align-items-center transition-all">
+                            <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3 text-success">
+                                <i class="bi bi-qr-code-scan"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">@Localizer["ScanQR"]</h6>
+                                <small class="text-muted">Hamarina ny vatsy tamin'ny QR</small>
+                            </div>
+                        </a>
+                        <a asp-controller="Campaign" asp-action="Create" class="list-group-item list-group-item-action p-4 border-0 d-flex align-items-center transition-all">
+                            <div class="bg-danger bg-opacity-10 p-3 rounded-circle me-3 text-danger">
+                                <i class="bi bi-plus-square"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">@Localizer["CreateCampaign"]</h6>
+                                <small class="text-muted">Hanomboka hetsika fanampiana</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7 animate__animated animate__fadeInRight animate__delay-1s">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-4 px-4 border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-dark fw-bold">@Localizer["LatestCampaigns"]</h5>
+                    <a asp-controller="Campaign" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3">@Localizer["ViewAll"]</a>
+                </div>
+                <div class="card-body px-4 pb-4 pt-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle custom-table">
+                            <thead>
+                                <tr class="text-muted x-small text-uppercase fw-bold">
+                                    <th class="border-0">@Localizer["ColName"]</th>
+                                    <th class="border-0">@Localizer["ColStock"]</th>
+                                    <th class="border-0 text-end">@Localizer["ColStatus"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    @foreach (var item in Model)
+                                    {
+                                        var totalRemaining = item.Items?.Sum(i => i.RemainingStock) ?? 0;
+                                        var totalInitial = item.Items?.Sum(i => i.InitialStock) ?? 0;
+                                        var percent = totalInitial > 0 ? (totalRemaining * 100) / totalInitial : 0;
+
+                                        <tr>
+                                            <td class="py-3">
+                                                <div class="fw-bold text-dark">@item.Name</div>
+                                                <small class="text-muted">ID: @item.Id.Substring(0, 8)</small>
+                                            </td>
+                                            <td class="py-3">
+                                                <div class="d-flex align-items-center" style="min-width: 120px;">
+                                                    <span class="me-2 small fw-bold">@totalRemaining/@totalInitial</span>
+                                                    <div class="progress flex-grow-1" style="height: 4px;">
+                                                        <div class="progress-bar @(percent < 20 ? "bg-danger" : "bg-success")" role="progressbar" style="width: @percent%"></div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="py-3 text-end">
+                                                @if (item.IsActive && totalRemaining > 0) {
+                                                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">@Localizer["StatusActive"]</span>
+                                                } else if (item.IsActive && totalRemaining == 0) {
+                                                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 text-dark">@Localizer["StatusOutOfStock"]</span>
+                                                } else {
+                                                    <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3">@Localizer["StatusClosed"]</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center py-5">
+                                            <i class="bi bi-folder2-open display-4 text-muted opacity-25"></i>
+                                            <p class="text-muted mt-2">@Localizer["NoCampaignsFound"]</p>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-extrabold { font-weight: 800; }
+    .x-small { font-size: 0.7rem; }
+    .tracking-wider { letter-spacing: 0.1em; }
+    .stat-card { transition: transform 0.3s ease; }
+    .shadow-hover:hover { transform: translateY(-5px); box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important; }
+    .stat-icon { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; }
+    .transition-all { transition: all 0.2s ease-in-out; }
+    .list-group-item:hover { background-color: #f8f9fa !important; padding-left: 1.75rem !important; }
+    .custom-table thead th { padding: 1.5rem 0.5rem; }
+</style>

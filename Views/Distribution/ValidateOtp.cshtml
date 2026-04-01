@@ -1,0 +1,105 @@
+@model SocialGasy.Models.Distribution
+
+@{
+    ViewData["Title"] = "Fanamarinana OTP - Social Gasy";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5"> <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-warning text-dark text-center py-3 rounded-top-4">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-shield-lock-fill"></i> FANAMARINANA OTP</h4>
+                </div>
+                
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">Nalefa SMS tany amin'i:</p>
+                        <h5 class="fw-bold text-primary">@ViewBag.CitizenName</h5>
+                        <hr class="short-hr mx-auto">
+                    </div>
+
+                    <form asp-action="ConfirmOtp" method="post" id="otp-form">
+                        @Html.AntiForgeryToken()
+                        
+                        <input type="hidden" name="distId" value="@Model.Id" />
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase text-secondary">Ampidiro ny kaody (6 chiffres)</label>
+                            <input type="text" 
+                                   name="userOtp" 
+                                   id="userOtp"
+                                   class="form-control form-control-lg text-center fw-bold text-success border-2 shadow-sm" 
+                                   placeholder="------" 
+                                   maxlength="6" 
+                                   inputmode="numeric"
+                                   pattern="[0-9]*"
+                                   style="letter-spacing: 12px; font-size: 2.2rem; height: 70px;"
+                                   required 
+                                   autocomplete="one-time-code"
+                                   autofocus />
+                        </div>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger mb-4 py-2 border-0 shadow-sm shake-animation">
+                                <i class="bi bi-exclamation-circle-fill me-2"></i> @ViewBag.Error
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" id="btn-validate" class="btn btn-success btn-lg fw-bold py-3 shadow">
+                                HANAMARINA NY FIZARANA <i class="bi bi-check-all ms-1"></i>
+                            </button>
+                            <a asp-action="Scan" class="btn btn-link text-decoration-none text-muted mt-2">
+                                <i class="bi bi-arrow-left"></i> Hanafoana ary hiverina
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer bg-light text-muted small text-center py-3 border-0 rounded-bottom-4">
+                    <div class="d-flex justify-content-between px-3">
+                        <span><i class="bi bi-geo-alt-fill"></i> @Model.Latitude.ToString("F4"), @Model.Longitude.ToString("F4")</span>
+                        <span><i class="bi bi-clock-history"></i> @Model.DistributedAt.ToLocalTime().ToString("HH:mm")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body { background-color: #f8f9fa; }
+    .rounded-4 { border-radius: 1rem !important; }
+    .short-hr { width: 50px; border-top: 3px solid #ffc107; opacity: 1; }
+    
+    .shake-animation {
+        animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        transform: translate3d(0, 0, 0);
+    }
+
+    @@keyframes shake {
+        10, 90% { transform: translate3d(-1px, 0, 0); }
+        20, 80% { transform: translate3d(2px, 0, 0); }
+        30, 50, 70% { transform: translate3d(-4px, 0, 0); }
+        40, 60% { transform: translate3d(4px, 0, 0); }
+    }
+
+    #userOtp:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+</style>
+
+<script>
+
+    document.getElementById('otp-form').addEventListener('submit', function() {
+        const btn = document.getElementById('btn-validate');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Eo am-pamaritana...';
+    });
+
+    document.getElementById('userOtp').addEventListener('input', function (e) {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+</script>

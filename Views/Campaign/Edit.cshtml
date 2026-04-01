@@ -1,0 +1,83 @@
+@model SocialGasy.Models.Campaign
+
+@{
+    ViewData["Title"] = "Hanova Hetsika";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2"></i> Hanova Hetsika</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-bold">Anaran'ny Hetsika</label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4 p-3 border rounded bg-light">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-box-seam me-2"></i> Tahiry sy Entana</h6>
+                            <div class="row mb-2 d-none d-md-flex">
+                                <div class="col-md-6 small fw-bold text-muted">Anaran'ny entana</div>
+                                <div class="col-md-3 small fw-bold text-muted text-center">Tahiry voalohany</div>
+                                <div class="col-md-3 small fw-bold text-muted text-center">Tahiry sisa</div>
+                            </div>
+
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                <div class="row mb-2 align-items-center">
+                                    <div class="col-md-6">
+                                        <input asp-for="Items[i].Name" class="form-control" readonly />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input asp-for="Items[i].InitialStock" type="number" class="form-control text-center" />
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <input asp-for="Items[i].RemainingStock" class="form-control-plaintext text-center fw-bold" readonly />
+                                    </div>
+                                    <span asp-validation-for="Items[i].InitialStock" class="text-danger small"></span>
+                                </div>
+                            }
+                            <div class="form-text text-info small mt-2">
+                                <i class="bi bi-info-circle me-1"></i> Ny "Tahiry voalohany" ihany no azo ovaina eto.
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" asp-for="IsActive">
+                            <label class="form-check-label fw-bold" asp-for="IsActive">Hetsika mbola mandeha</label>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col">
+                                <label asp-for="StartDate" class="form-label fw-bold small">Daty hanombohana</label>
+                                <input asp-for="StartDate" type="date" class="form-control" />
+                            </div>
+                            <div class="col">
+                                <label asp-for="EndDate" class="form-label fw-bold small">Daty hamaranana</label>
+                                <input asp-for="EndDate" type="date" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning fw-bold py-2">
+                                <i class="bi bi-save me-2"></i> Havaozina ny Hetsika
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Hanafoana</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

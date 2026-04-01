@@ -1,0 +1,127 @@
+@model SocialGasy.Models.Citizen
+@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = "Hanova - " + Model.LastName;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10">
+            
+            <nav aria-label="breadcrumb" class="mb-4 animate__animated animate__fadeIn">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">@Localizer["CitizenListTitle"]</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Hanova mombamomba</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__fadeInUp">
+                <div class="card-header bg-warning p-4 border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-25 p-3 rounded-3 me-3 text-dark">
+                            <i class="bi bi-pencil-square fs-3"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-dark">Hanova ny mombamomba</h4>
+                            <p class="text-dark text-opacity-75 small mb-0">Azonao ovaina eto ny tsipiriany rehetra momba an'i <strong>@Model.LastName @Model.FirstName</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-light-soft">
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm small mb-4"></div>
+                        
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="RegisteredAt" />
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                    <i class="bi bi-card-text me-1 text-warning"></i> @Localizer["CIN"]
+                                </label>
+                                <input asp-for="CIN" class="form-control form-control-lg border-2 shadow-none focus-ring-warning" />
+                                <span asp-validation-for="CIN" class="text-danger x-small fw-bold"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                    <i class="bi bi-telephone me-1 text-warning"></i> @Localizer["Phone"]
+                                </label>
+                                <input asp-for="PhoneNumber" class="form-control form-control-lg border-2 shadow-none focus-ring-warning" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger x-small fw-bold"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-50">
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">Anarana (Nom)</label>
+                                <input asp-for="LastName" class="form-control form-control-lg border-2 shadow-none focus-ring-warning text-uppercase" />
+                                <span asp-validation-for="LastName" class="text-danger x-small fw-bold"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">Fanampiny (Prénom)</label>
+                                <input asp-for="FirstName" class="form-control form-control-lg border-2 shadow-none focus-ring-warning text-capitalize" />
+                                <span asp-validation-for="FirstName" class="text-danger x-small fw-bold"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                    <i class="bi bi-geo-alt me-1 text-warning"></i> Fokontany
+                                </label>
+                                <input asp-for="Neighborhood" class="form-control form-control-lg border-2 shadow-none focus-ring-warning" />
+                                <span asp-validation-for="Neighborhood" class="text-danger x-small fw-bold"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pt-4 border-top">
+                            <a asp-action="Index" class="btn btn-link text-decoration-none text-muted fw-bold order-2 order-md-1">
+                                <i class="bi bi-arrow-left me-1"></i> Hiverina
+                            </a>
+                            <button type="submit" class="btn btn-dark btn-lg px-5 py-3 fw-bold shadow-lg rounded-pill order-1 order-md-2 btn-save">
+                                <i class="bi bi-check-circle me-2 text-warning"></i> Tehirizina ny fanovana
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-white rounded-3 shadow-sm border-start border-warning border-4 animate__animated animate__fadeIn animate__delay-1s">
+                <p class="mb-0 x-small text-muted">
+                    <i class="bi bi-exclamation-triangle text-warning me-1"></i> 
+                    Tandremo: Ny fanovana ny <strong>CIN</strong> dia mety hisy fiantraikany amin'ny fahamarinan'ny QR Code efa miparitaka.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .focus-ring-warning:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+    }
+    .bg-light-soft { background-color: #fffdf9; }
+    .x-small { font-size: 0.75rem; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .btn-save { min-width: 280px; transition: all 0.3s ease; }
+    .btn-save:hover { background-color: #000; transform: translateY(-2px); }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.querySelector('input[name="LastName"]').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toUpperCase();
+        });
+    </script>
+}

@@ -1,0 +1,169 @@
+@{
+    ViewData["Title"] = "Scan QR Code";
+}
+
+<div class="container py-5 text-center">
+    <div class="card shadow-lg border-0 rounded-4 mx-auto" style="max-width: 600px;">
+        <div class="card-body p-5">
+            <h2 class="fw-bold mb-4 text-primary">
+                <i class="bi bi-qr-code-scan"></i> Hamarina ny vatsy
+            </h2>
+            
+            <div class="form-group mb-4 text-start">
+                <label class="form-label fw-bold text-muted small text-uppercase">Hetsika (Campaign):</label>
+                <select id="campaignId" class="form-select form-select-lg border-primary shadow-sm rounded-3">
+                    @if (ViewBag.Campaigns != null)
+                    {
+                        @foreach (var camp in (List<SocialGasy.Models.Campaign>)ViewBag.Campaigns)
+                        {
+                            <option value="@camp.Id">@camp.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <ul class="nav nav-pills mb-4 justify-content-center bg-light p-2 rounded-pill" id="pills-tab" role="tablist">
+                <li class="nav-item w-50" role="presentation">
+                    <button class="nav-link active rounded-pill w-100" id="pills-camera-tab" data-bs-toggle="pill" data-bs-target="#pills-camera" type="button" onclick="startCamera()">
+                        <i class="bi bi-camera me-2"></i>Camera
+                    </button>
+                </li>
+                <li class="nav-item w-50" role="presentation">
+                    <button class="nav-link rounded-pill w-100" id="pills-image-tab" data-bs-toggle="pill" data-bs-target="#pills-image" type="button" onclick="stopCamera()">
+                        <i class="bi bi-image me-2"></i>Sary (Import)
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-camera" role="tabpanel">
+                    <div id="reader" class="rounded-4 border shadow-inner bg-dark overflow-hidden" style="min-height: 350px;"></div>
+                    <p class="text-muted small mt-2"><i class="bi bi-info-circle me-1"></i>Asehoy eo anoloan'ny camera ny QR Code</p>
+                </div>
+
+                <div class="tab-pane fade" id="pills-image" role="tabpanel">
+                    <div class="p-5 border border-2 border-dashed rounded-4 bg-light shadow-sm">
+                        <i class="bi bi-cloud-arrow-up display-1 text-primary opacity-25"></i>
+                        <h5 class="mt-3 fw-bold">Safidio ny sary</h5>
+                        <p class="text-muted small mb-4">QR Code avy ao anaty galeria-nao</p>
+                        <input type="file" id="qr-input-file" accept="image/*" class="form-control border-primary">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-link text-decoration-none text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Hiverina amin'ny Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        let html5QrCode;
+        const readerElement = document.getElementById("reader");
+
+        function sendScanData(decodedText) {
+            const campId = document.getElementById("campaignId").value;
+
+            Swal.fire({
+                title: 'Andraso kely...',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+
+            $.ajax({
+                url: '/Distribution/ProcessScan',
+                type: 'POST',
+                data: {
+                    cin: decodedText,
+                    campaignId: campId,
+                    lat: 0,
+                    lon: 0,
+                    "__RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (data) {
+                    Swal.close();
+                    if (data.success) {
+                        Swal.fire({ 
+                            icon: 'success', 
+                            title: 'EKENA', 
+                            text: data.message,
+                            timer: 4000 
+                        }).then(() => {
+                            if(html5QrCode && html5QrCode.isScanning) html5QrCode.resume();
+                        });
+                    } else {
+                        Swal.fire({ 
+                            icon: 'error', 
+                            title: 'TSY NAHAZO', 
+                            text: data.message 
+                        }).then(() => {
+                            if(html5QrCode && html5QrCode.isScanning) html5QrCode.resume();
+                        });
+                    }
+                },
+                error: function () {
+                    Swal.fire({ icon: 'error', title: 'Olana', text: 'Nisy olana ara-teknika teo am-pifandraisana tamin\'ny server.' });
+                }
+            });
+        }
+
+        // 2.CAMERA
+        function startCamera() {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+            
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+            
+            html5QrCode.start({ facingMode: "environment" }, config, (decodedText) => {
+                html5QrCode.pause();
+                sendScanData(decodedText);
+            }).catch(err => {
+                console.error("Camera error:", err);
+            });
+        }
+
+        function stopCamera() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    console.log("Camera stopped.");
+                });
+            }
+        }
+
+        // 3. FILE IMPORT
+        document.getElementById('qr-input-file').addEventListener('change', e => {
+            if (e.target.files.length == 0) return;
+
+            const file = e.target.files[0];
+            const tempScanner = new Html5Qrcode("reader", false); 
+
+            tempScanner.scanFile(file, true)
+                .then(decodedText => {
+                    sendScanData(decodedText);
+                    e.target.value = ""; 
+                })
+                .catch(err => {
+                    Swal.fire({ 
+                        icon: 'warning', 
+                        title: 'Tsy voavaky', 
+                        text: 'Tsy nahita QR Code azo vakiana tamin\'ity sary ity.' 
+                    });
+                    e.target.value = "";
+                });
+        });
+
+        $(document).ready(function() {
+            startCamera();
+        });
+    </script>
+}
+
+@Html.AntiForgeryToken()

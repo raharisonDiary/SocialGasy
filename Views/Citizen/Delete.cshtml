@@ -1,0 +1,73 @@
+@model SocialGasy.Models.Citizen
+
+@{
+    ViewData["Title"] = "Hafafa ny Mponina";
+}
+
+<div class="container mt-4">
+    <h1 class="text-danger">Fafana</h1>
+
+    <div class="alert alert-warning border-danger shadow-sm">
+        <h4 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Tandremo!</h4>
+        <p class="mb-0">Tena antoka ve ianao fa te hamafa ity mponina ity? Tsy azo averina intsony ity hetsika ity.</p>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body p-4">
+            <h4 class="card-title text-muted mb-4">Mombamomba ny mponina</h4>
+            <hr />
+            <dl class="row">
+                <dt class="col-sm-3 fw-bold text-dark">
+                    Laharana CIN
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.CIN)
+                </dd>
+
+                <dt class="col-sm-3 fw-bold text-dark">
+                    Anarana (LastName)
+                </dt>
+                <dd class="col-sm-9 text-uppercase">
+                    @Html.DisplayFor(model => model.LastName)
+                </dd>
+
+                <dt class="col-sm-3 fw-bold text-dark">
+                    Fanampin'anarana (FirstName)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.FirstName)
+                </dd>
+
+                <dt class="col-sm-3 fw-bold text-dark">
+                    Fokontany (Neighborhood)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Neighborhood)
+                </dd>
+
+                <dt class="col-sm-3 fw-bold text-dark">
+                    Adiresy (Address)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Address)
+                </dd>
+
+                <dt class="col-sm-3 fw-bold text-dark">
+                    Laharana Finday
+                </dt>
+                <dd class="col-sm-9 text-success fw-bold">
+                    @Html.DisplayFor(model => model.PhoneNumber)
+                </dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-light py-3">
+            <form asp-action="Delete">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger shadow-sm">
+                    <i class="bi bi-trash"></i> Eny, fafao tanteraka
+                </button> |
+                <a asp-action="Index" class="btn btn-outline-secondary">Hiverina amin'ny lisitra</a>
+            </form>
+        </div>
+    </div>
+</div>

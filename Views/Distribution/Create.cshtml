@@ -1,0 +1,130 @@
+@model SocialGasy.Models.Distribution
+@using Microsoft.Extensions.Localization
+@using SocialGasy
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = "Fizarana Fanampiana";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeIn">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-box-seam text-primary me-2"></i>Fizarana Vaovao</h2>
+                    <p class="text-muted small">Pejy hanamarinana sy hanomezana fanampiana ho an'ny mponina.</p>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="bi bi-list-ul me-2"></i> Hijery ny lisitry ny efa nahazo
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-5 animate__animated animate__fadeInLeft">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                        <div class="card-header bg-dark text-white p-3">
+                            <h6 class="mb-0 small text-uppercase tracking-wider"><i class="bi bi-qr-code-scan me-2"></i>QR Code Scanner</h6>
+                        </div>
+                        <div class="card-body bg-light d-flex flex-column align-items-center justify-content-center py-5">
+                            <div class="scanner-placeholder mb-4 text-center">
+                                <div class="bg-white p-4 rounded-4 shadow-sm border border-2 border-dashed border-primary mb-3">
+                                    <i class="bi bi-camera display-4 text-primary opacity-50"></i>
+                                </div>
+                                <p class="small text-muted px-4">Scan-na eto ny karatry ny mponina mba hifidianana azy ho azy.</p>
+                            </div>
+                            <button type="button" class="btn btn-primary rounded-pill px-4 shadow" id="startScanBtn">
+                                <i class="bi bi-play-fill me-1"></i> Hanomboka Scan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7 animate__animated animate__fadeInRight">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                        <div class="card-body p-4 p-md-5">
+                            <form asp-action="Create" method="post">
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm small mb-4"></div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                        <i class="bi bi-megaphone me-1 text-primary"></i> Karazana Hetsika / Fanampiana
+                                    </label>
+                                    <select asp-for="CampaignId" class="form-select form-select-lg border-2 shadow-none focus-ring-primary" asp-items="ViewBag.CampaignId">
+                                        <option value="">-- Safidio ny hetsika --</option>
+                                    </select>
+                                    <span asp-validation-for="CampaignId" class="text-danger x-small fw-bold"></span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                        <i class="bi bi-person-check me-1 text-primary"></i> Mponina hisitraka izany
+                                    </label>
+                                    <select asp-for="CitizenId" class="form-select form-select-lg border-2 shadow-none focus-ring-primary select2-citizen" asp-items="ViewBag.CitizenId">
+                                        <option value="">-- Safidio ny mponina --</option>
+                                    </select>
+                                    <span asp-validation-for="CitizenId" class="text-danger x-small fw-bold"></span>
+                                    <div class="mt-2 text-info x-small">
+                                        <i class="bi bi-info-circle me-1"></i> Azonao atao ny mitady anarana na CIN mivantana eo amin'ny lisitra.
+                                    </div>
+                                </div>
+
+                                <div class="mb-5">
+                                    <label class="form-label fw-bold text-muted small text-uppercase tracking-wider">
+                                        <i class="bi bi-calendar-event me-1 text-primary"></i> Daty sy Ora
+                                    </label>
+                                    <input asp-for="DistributedAt" class="form-control form-control-lg border-2 shadow-none focus-ring-primary" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                                    <span asp-validation-for="DistributedAt" class="text-danger x-small fw-bold"></span>
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary btn-lg py-3 fw-bold shadow rounded-pill">
+                                        <i class="bi bi-check2-circle me-2"></i> Hamarina fa nahazo ny fanampiana
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 row g-3 no-print">
+                <div class="col-md-4">
+                    <div class="p-3 bg-white rounded-4 shadow-sm border-start border-primary border-4">
+                        <small class="text-muted d-block">Androany</small>
+                        <h4 class="fw-bold mb-0">12 Mponina</h4>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="p-3 bg-white rounded-4 shadow-sm h-100 d-flex align-items-center">
+                        <i class="bi bi-shield-check text-success fs-4 me-3"></i>
+                        <p class="mb-0 x-small text-muted italic">Ny rafitra dia manakana ho azy ny mponina efa nahazo fanampiana indray mandeha ao anatin'ny hetsika iray ihany.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .focus-ring-primary:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    .x-small { font-size: 0.75rem; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .scanner-placeholder { border-radius: 20px; }
+    .italic { font-style: italic; }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.getElementById('startScanBtn').addEventListener('click', function() {
+            alert("Soso-kevitra: Ampiasao ny fitehirizam-boky 'html5-qrcode' mba hampandehanana ny camera mivantana eto.");
+        });
+    </script>
+}

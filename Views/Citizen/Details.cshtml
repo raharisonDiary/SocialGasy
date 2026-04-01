@@ -1,0 +1,133 @@
+@model SocialGasy.Models.Citizen
+
+@{
+    ViewData["Title"] = "Mombamomba - " + Model.LastName;
+}
+
+<div class="container py-5 mt-3">
+    <div class="row justify-content-center">
+        <div class="col-xl-8">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4 no-print animate__animated animate__fadeIn">
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-arrow-left me-2"></i> Hiverina
+                </a>
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-pencil-square me-2"></i> Hanova
+                    </a>
+                    <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-printer-fill me-2"></i> Atonta (Imprimer)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__zoomIn">
+                <div class="bg-primary py-2 px-4 d-flex justify-content-between align-items-center">
+                    <span class="text-white x-small fw-bold tracking-widest text-uppercase">Repoblikan'i Madagasikara</span>
+                    <span class="text-white x-small fw-bold">SOCIAL GASY v1.0</span>
+                </div>
+
+                <div class="card-header bg-white border-0 py-4 px-4 text-center">
+                    <h4 class="mb-0 fw-bold text-dark text-uppercase tracking-tighter">Karatra Mpisehatra Sosialy</h4>
+                    <p class="text-muted small mb-0">Carte d'Identification Citoyen</p>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="row g-0">
+                        <div class="col-md-5 bg-light p-4 text-center d-flex flex-column align-items-center justify-content-center border-end">
+                            <div class="qr-container bg-white p-3 rounded-4 shadow-sm mb-3 border">
+                                @if (!string.IsNullOrEmpty(Model.Id))
+                                {
+                                    <img src="@Url.Action("ShowQRCode", "Citizen", new { id = Model.Id })" 
+                                         alt="QR Code" 
+                                         class="img-fluid" 
+                                         style="width: 180px; height: 180px;" />
+                                }
+                            </div>
+                            <div class="text-center">
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-1">
+                                    CIN: @Model.CIN
+                                </span>
+                                <p class="x-small text-muted mt-2 mb-0">
+                                    <i class="bi bi-shield-lock me-1"></i> Scan-na ity raha hohamarinina
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7 p-4 p-md-5">
+                            <div class="mb-4">
+                                <label class="text-muted x-small fw-bold text-uppercase tracking-wider d-block mb-1">Anarana sy Fanampiny</label>
+                                <h2 class="fw-bold text-dark mb-0">@Model.LastName</h2>
+                                <h4 class="text-muted fw-normal text-capitalize">@Model.FirstName</h4>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="text-muted x-small fw-bold text-uppercase d-block">Fokontany</label>
+                                    <span class="fw-semibold text-dark"><i class="bi bi-geo-alt text-danger me-1"></i> @(Model.Neighborhood ?? "---")</span>
+                                </div>
+                                <div class="col-6">
+                                    <label class="text-muted x-small fw-bold text-uppercase d-block">Finday</label>
+                                    <span class="fw-bold text-success"><i class="bi bi-telephone-fill me-1 small"></i> @(Model.PhoneNumber ?? "Tsy misy")</span>
+                                </div>
+                                <div class="col-12 pt-2">
+                                    <label class="text-muted x-small fw-bold text-uppercase d-block">Adiresy</label>
+                                    <p class="text-dark small">@(Model.Address ?? "Tsy voafaritra")</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-end">
+                                <div>
+                                    <label class="text-muted x-small d-block italic">Voasoratra ny:</label>
+                                    <span class="x-small fw-bold">@Model.RegisteredAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                <div class="text-end">
+                                    <img src="/img/logo-placeholder.png" alt="Stamp" style="width: 50px; opacity: 0.3; filter: grayscale(1);">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-dark py-3 text-center">
+                    <p class="text-white-50 x-small mb-0">
+                        <i class="bi bi-check2-circle text-success me-1"></i> Ity karatra ity dia natao hanamorana ny fizarana fanampiana ara-drariny.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 alert alert-info border-0 shadow-sm d-flex no-print animate__animated animate__fadeIn animate__delay-1s">
+                <i class="bi bi-lightbulb fs-4 me-3 text-primary"></i>
+                <div class="small">
+                    <strong>Soso-kevitra:</strong> Rehefa manonta, ampiasao ny taratasy <em>A4</em> na <em>Karatra</em>. Azonao atao ny manapaka ilay faritra misy ny karatra mba ho mora entin'ny mponina.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .x-small { font-size: 0.7rem; }
+    .tracking-widest { letter-spacing: 0.2em; }
+    .tracking-tighter { letter-spacing: -0.01em; }
+    .qr-container { transition: transform 0.3s ease; }
+    .qr-container:hover { transform: scale(1.05); }
+
+    @@media print {
+        .no-print, nav, .navbar, footer, .btn { display: none !important; }
+        body { background-color: white !important; padding: 0; margin: 0; }
+        .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; }
+        .card { 
+            border: 1px solid #eee !important; 
+            box-shadow: none !important; 
+            margin: 0 auto;
+            width: 100% !important;
+            max-width: 650px !important;
+        }
+        .bg-primary { background-color: #0d6efd !important; -webkit-print-color-adjust: exact; color-adjust: exact; }
+        .bg-light { background-color: #f8f9fa !important; -webkit-print-color-adjust: exact; }
+        .badge { border: 1px solid #0d6efd !important; color: #0d6efd !important; }
+    }
+</style>

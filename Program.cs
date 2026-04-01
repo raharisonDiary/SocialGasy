@@ -7,21 +7,22 @@ using System.Text;
 using MongoDB.Driver;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Localization;
-using System.Globalization; 
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- 1. CONFIGURATION MONGODB ---
-string connectionString = "mongodb+srv://diary:diary1234@cluster0.q60ysss.mongodb.net/?retryWrites=true&w=majority";
-string databaseName = "SocialGasyDb";
+// --- MONGODB CONFIGURATION ---
+var mongoUri = Environment.GetEnvironmentVariable("MONGODB_URI") 
+    ?? "mongodb+srv://diary:diary1234@cluster0.q60ysss.mongodb.net/?retryWrites=true&w=majority";
+var dbName = "SocialGasyDb";
 
-var mongoClient = new MongoClient(connectionString);
-var database = mongoClient.GetDatabase(databaseName);
+var mongoClient = new MongoClient(mongoUri);
+var database = mongoClient.GetDatabase(dbName);
 
 builder.Services.AddSingleton<IMongoClient>(mongoClient);
 builder.Services.AddScoped<IMongoDatabase>(sp => database);
 
-// --- 2. REGISTRATION NY COLLECTIONS ---
+// --- COLLECTIONS REGISTRATION ---
 builder.Services.AddScoped<IMongoCollection<User>>(sp => 
     database.GetCollection<User>("Users")); 
 
@@ -31,7 +32,7 @@ builder.Services.AddScoped<IMongoCollection<Campaign>>(sp =>
 builder.Services.AddScoped<IMongoCollection<Citizen>>(sp => 
     database.GetCollection<Citizen>("Citizens"));
 
-// --- 3. SERVICES  ---
+// --- CORE SERVICES ---
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources"); 
 
 builder.Services.AddControllersWithViews()
@@ -42,7 +43,10 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(); 
 builder.Services.AddSingleton<QRCodeService>();
 
-// --- 4. AUTHENTICATION ---
+// --- AUTHENTICATION ---
+var jwtKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") 
+    ?? "ItyNoKeySecretBeIndrindraHoAnnySocialGasy2026";
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -65,7 +69,7 @@ builder.Services.AddAuthentication(options =>
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("ItyNoKeySecretBeIndrindraHoAnnySocialGasy2026")),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
         ValidateIssuer = false,
         ValidateAudience = false,
         ClockSkew = TimeSpan.Zero,
@@ -73,7 +77,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// --- 5. AUTHORIZATION POLICIES ---
+// --- AUTHORIZATION ---
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
@@ -82,7 +86,7 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
-// --- 6. MIDDLEWARE LOCALIsATION ---
+// --- LOCALIZATION MIDDLEWARE ---
 var supportedCultures = new[] {
     new CultureInfo("mg"),
     new CultureInfo("fr")
@@ -95,12 +99,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedUICultures = supportedCultures
 });
 
-// --- 7. MIDDLEWARE ---
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(); 
-}
+// --- MIDDLEWARE PIPELINE ---
+app.UseSwagger();
+app.UseSwaggerUI(); 
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
@@ -117,5 +118,9 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
     
 app.MapControllers(); 
+
+// --- RENDER PORT BINDING ---
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+app.Urls.Add($"http://0.0.0.0:{port}");
 
 app.Run();
